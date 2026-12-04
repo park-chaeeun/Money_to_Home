@@ -2,16 +2,26 @@
 
 > **내 자산·저축·대출로 살 수 있는 아파트를 지도에서 찾아 주는 내 집 마련 시뮬레이터**
 
+### 🔗 바로 써 보기: https://money-to-home.onrender.com/
+
+> 무료 서버라 한동안 접속이 없으면 잠듭니다. 첫 화면이 30~60초 늦게 뜰 수 있어요.
+
 <p align="center">
   <img src="docs/screenshots/03_scenario.png" alt="아파트를 고르면 필요자금을 계산해 보여 주는 화면">
 </p>
 
 | 항목 | 내용 |
 | --- | --- |
-| 기간 | 2026.10.06 ~ 2026.10.21 (2주) |
+| 기간 | 2026.10.06 ~ 2026.10.21 (16일) |
 | 인원 | 4명 (팀 프로젝트) |
-| 내 역할 | **대출·계산 담당** (계산 모듈, 대출 상품, 시나리오, 결과 저장) · 팀장 직무대행 |
-| 기술 | Python · FastAPI · SQLAlchemy · MariaDB · HTML/CSS/JS · 카카오맵 API · pytest |
+| 내 역할 | **대출·계산 담당** (계산 모듈, 대출 상품, 시나리오, 마이페이지) · 팀장 직무대행 |
+| 기술 | Python · FastAPI · SQLAlchemy · MariaDB/MySQL · HTML/CSS/JS · 카카오맵 API · pytest · Render |
+
+### 📊 숫자로 보면
+
+| 아파트 · 실거래 | REST API | DB 표 | 자동 테스트 | 기능 요구사항 |
+| :---: | :---: | :---: | :---: | :---: |
+| 1,055곳 · 17,268건 | 35개 | 10개 | 333개 | 159개 |
 
 <br>
 
@@ -24,7 +34,12 @@
 3. 광주 5개 구의 아파트가 지도 위에 **지금 가능 / 목표 기간 안에 가능 / 자금 부족** 세 가지로 표시되고
 4. 아파트를 누르면 **부족한 돈, 필요한 월 저축액, 견딜 수 있는 집값 상승률**까지 계산해 보여 줍니다.
 
-- 국토교통부 **아파트 실거래가** 자료를 기준으로 계산합니다.
+**그 밖의 기능**
+- **회원 · 마이페이지**: 가입, 로그인, 비밀번호 변경, 탈퇴, 재무정보 3칸과 찜한 시나리오 조회·수정·삭제
+- **지도 부가 기능**: 조건 검색(면적·평균가·준공 연도), 이름 검색, 지도 영역 검색, 구·동 경계, 로드뷰, 주변 시설과 도보 시간, 비슷한 아파트, 공유(링크·QR)
+
+**지키는 원칙**
+- 광주 5개 구의 최근 12개월 국토교통부 **아파트 실거래가**를 기준으로 계산합니다.
 - 색을 구별하기 어려운 사람도 알아볼 수 있게 구분은 색과 모양을 함께 씁니다.
 - 결과마다 "가정에 따른 추정치"라고 안내합니다. 집값이나 금리는 예측하지 않습니다.
 
@@ -52,7 +67,7 @@
 | **계산 테스트** | 손으로 계산한 사례와 비교하는 pytest 테스트 작성 ([`test_calc.py`](tests/test_calc.py)) |
 | **대출 상품** | 대출 상품 두 개의 실제 조건을 조사해 DB에 넣고, 대출 계산 API와 상품 선택 화면 구현 |
 | **시나리오(결과)** | 고른 아파트의 필요자금·부족/여유자금을 보여 주는 API와 화면 |
-| **결과 저장(찜)** | 회원이 계산 결과를 저장하는 기능. 재무정보를 여러 개 두고 비교할 수 있게 확장 |
+| **마이페이지 · 찜** | 재무정보를 3칸까지 두고 비교할 수 있게 확장하고, 마음에 드는 시나리오를 찜해 조회·수정·삭제하는 기능 구현 |
 | **팀장 직무대행** | 팀장 몫이던 행정구역 경계선 표시, 넓은 화면(1200px 이상) 반응형 배치 진행 |
 
 <br>
@@ -80,11 +95,12 @@
 | 구분 | 기술 |
 | --- | --- |
 | Backend | Python, FastAPI, SQLAlchemy |
-| Database | MariaDB 11.4 |
+| Database | MariaDB 11.4 (로컬), MySQL 8 (배포, Aiven) |
 | Frontend | HTML, CSS, JavaScript |
-| Data | Pandas, 국토교통부 아파트 매매 실거래가 API |
-| Map | 카카오맵 API |
-| Test | pytest |
+| Data | Pandas, 국토교통부 실거래가 · 버스정류장, 건축물대장, 카카오 로컬 API |
+| Map | 카카오맵 JS SDK (지도, 경계, 로드뷰) |
+| 배포 | Render (서버), Aiven (DB) |
+| Test · 협업 | pytest, Git · GitHub (PR 검토) |
 
 <br>
 
@@ -97,8 +113,8 @@
 | [설계 문서 요약](docs/00_summary.md) | 처음 보는 사람을 위한 전체 요약 |
 | [요구사항 명세서](docs/02_requirements.md) | 기능 요구사항 159개, MoSCoW 우선순위 |
 | [화면 설계서](docs/03_ui_design.md) · [와이어프레임](docs/03_ui_design_wireframe.md) | 와이어프레임 110장 (예외 화면 포함) |
-| [DB 설계서](docs/04_database_design.md) | 표 8개, ERD |
-| [API 명세서](docs/05_api_spec.md) | REST API 명세 |
+| [DB 설계서](docs/04_database_design.md) | 표와 관계도(ERD), 칸 정의 |
+| [API 명세서](docs/05_api_spec.md) | REST API, 공통 규칙, 화면과 API의 대응 |
 | [아키텍처](docs/06_architecture.md) | 전체 구성, 폴더 구조 |
 
 <br>
@@ -115,10 +131,10 @@
 
 | 이름 | 역할 | GitHub |
 | --- | --- | --- |
-| 김해원 | 팀장 · 입력과 공통 | [KHW1003](https://github.com/KHW1003) |
-| 김목산 | 자료와 탐색 | [kimmoksan](https://github.com/kimmoksan) |
-| **박채은** | **대출과 계산** | [park-chaeeun](https://github.com/park-chaeeun) |
-| 안세환 | 지도와 아파트 창 | [sehwan-An](https://github.com/sehwan-An) |
+| 김해원 | 팀장 · 입력과 공통 (재무정보, 저축 계획, 문서, 통합) | [KHW1003](https://github.com/KHW1003) |
+| 김목산 | 자료와 탐색 (실거래 자료 적재, 아파트 찾기, 목록) | [kimmoksan](https://github.com/kimmoksan) |
+| **박채은** | **대출과 계산 (계산 모듈, 대출상품, 시나리오, 마이페이지)** | [park-chaeeun](https://github.com/park-chaeeun) |
+| 안세환 | 지도와 아파트 창 (좌표 변환, 지도, 아래 창, 아파트 정보) | [sehwan-An](https://github.com/sehwan-An) |
 
 <br>
 
